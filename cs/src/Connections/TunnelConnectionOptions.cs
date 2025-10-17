@@ -3,6 +3,7 @@
 // Licensed under the MIT license.
 // </copyright>
 
+using System.Collections.Generic;
 using System.Threading;
 using Microsoft.DevTunnels.Contracts;
 
@@ -74,4 +75,14 @@ public class TunnelConnectionOptions
     /// keep-alive request.
     /// </summary>
     public int KeepAliveIntervalInSeconds { get; set; } = 0;
+
+    /// <summary>
+    /// Gets or sets an optional mapping between local ports and remote ports for port forwarding.
+    /// The key is the local port and the value is the remote port.
+    /// </summary>
+    /// <remarks>
+    /// This property is optional. When null or empty, port forwarding will use default port mapping behavior.
+    /// When specified, each remote port (value) will be forwarded to the corresponding local port (key).
+    /// </remarks>
+    public Dictionary<int, int>? LocalToRemotePortMap { get; set; }
 }

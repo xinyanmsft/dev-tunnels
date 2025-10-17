@@ -215,7 +215,7 @@ public abstract class TunnelClient : TunnelRelayConnection, ITunnelClient
             OnKeepAliveSucceeded(e.Count);
         };
         SshPortForwardingService = session.ActivateService<PortForwardingService>();
-        ConfigurePortForwardingService();
+        ConfigurePortForwardingService(options);
         SubscribeSessionEvents(session);
 
         IsSshSessionActive = true;
@@ -244,7 +244,7 @@ public abstract class TunnelClient : TunnelRelayConnection, ITunnelClient
             SshDisconnectReason.ConnectionLost,
             exception: new SshConnectionException("Connection lost.", SshDisconnectReason.ConnectionLost));
 
-    private void ConfigurePortForwardingService()
+    private void ConfigurePortForwardingService(TunnelConnectionOptions? options = null)
     {
         var pfs = SshPortForwardingService;
         if (pfs == null)
@@ -270,6 +270,17 @@ public abstract class TunnelClient : TunnelRelayConnection, ITunnelClient
         if (ConnectionProtocol == WebSocketSubProtocolV2)
         {
             pfs.MessageFactory = this;
+        }
+
+        // Populate RemoteToLocalPortMap from connection options
+        if (options?.LocalToRemotePortMap != null && pfs.RemoteToLocalPortMap != null)
+        {
+            foreach (var kvp in options.LocalToRemotePortMap)
+            {
+                // LocalToRemotePortMap has local port as key and remote port as value
+                // RemoteToLocalPortMap needs remote port as key and local port as value
+                pfs.RemoteToLocalPortMap[kvp.Value] = kvp.Key;
+            }
         }
     }
 
